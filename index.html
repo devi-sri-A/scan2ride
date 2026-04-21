@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan2Ride - Smart Bus Ticket Booking System</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.0/build/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <h1>🚌 Scan2Ride</h1>
+                <p>Smart Bus Ticket Booking System</p>
+            </div>
+            
+            <div class="role-selector">
+                <div class="role-option active" data-role="passenger">Passenger</div>
+                <div class="role-option" data-role="conductor">Conductor</div>
+                <div class="role-option" data-role="admin">Admin</div>
+            </div>
+            
+            <form id="login-form" class="login-form active">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="login-email" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Login</button>
+                <div class="form-switch">
+                    <p>Don't have an account? <a href="#" id="show-register">Register here</a></p>
+                </div>
+            </form>
+            
+            <form id="register-form" class="register-form">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="register-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="register-email" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="tel" id="register-phone" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="register-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Register</button>
+                <div class="form-switch">
+                    <p>Already have an account? <a href="#" id="show-login">Login here</a></p>
+                </div>
+            </form>
+            
+            <div style="margin-top: 20px; text-align: center;">
+                <button class="btn" style="background: #4CAF50; color: white;" onclick="demoLogin('passenger')">Demo: Passenger</button>
+                <button class="btn" style="background: #FF9800; color: white;" onclick="demoLogin('conductor')">Demo: Conductor</button>
+                <button class="btn" style="background: #9C27B0; color: white;" onclick="demoLogin('admin')">Demo: Admin</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app-container" style="display: none;">
+        <div class="container">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="logo">
+                    <h1>Scan2Ride</h1>
+                    <p>Smart Travel</p>
+                </div>
+                
+                <!-- Main Navigation -->
+                <div class="nav-section">
+                    <div class="nav-title">MAIN</div>
+                    <ul class="nav-links">
+                        <li class="active" data-target="passenger-dashboard">
+                            <a href="#"><span class="nav-icon">👤</span> Passenger Dashboard</a>
+                        </li>
+                        <li data-target="conductor-dashboard">
+                            <a href="#"><span class="nav-icon">🚌</span> Conductor Dashboard</a>
+                        </li>
+                        <li data-target="admin-dashboard">
+                            <a href="#"><span class="nav-icon">⚙️</span> Admin Dashboard</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Features Section -->
+                <div class="nav-section">
+                    <div class="nav-title">FEATURES</div>
+                    <ul class="nav-links">
+                        <li onclick="exportToCSV()">
+                            <a href="#"><span class="nav-icon">📊</span> Export CSV</a>
+                        </li>
+                        <li onclick="exportToJSON()">
+                            <a href="#"><span class="nav-icon">💾</span> Backup Data</a>
+                        </li>
+                        <li onclick="restoreData()">
+                            <a href="#"><span class="nav-icon">📂</span> Restore Data</a>
+                        </li>
+                        <li onclick="toggleTheme()">
+                            <a href="#"><span class="nav-icon">🌓</span> Dark Mode</a>
+                        </li>
+                        <li onclick="generateWeeklyReport()">
+                            <a href="#"><span class="nav-icon">📈</span> Weekly Report</a>
+                        </li>
+                        <li onclick="showCalendarView()">
+                            <a href="#"><span class="nav-icon">📅</span> Calendar View</a>
+                        </li>
+                        <li onclick="showLoyaltyPoints()">
+                            <a href="#"><span class="nav-icon">⭐</span> Loyalty Points</a>
+                        </li>
+                        <li onclick="printAllTickets()">
+                            <a href="#"><span class="nav-icon">🖨️</span> Print Tickets</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Support Section -->
+                <div class="nav-section">
+                    <div class="nav-title">SUPPORT</div>
+                    <ul class="nav-links">
+                        <li onclick="openChatbot()">
+                            <a href="#"><span class="nav-icon">💬</span> AI Assistant</a>
+                        </li>
+                        <li onclick="showHelp()">
+                            <a href="#"><span class="nav-icon">❓</span> Help & Guide</a>
+                        </li>
+                        <li onclick="logout()">
+                            <a href="#"><span class="nav-icon">🚪</span> Logout</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Points Display -->
+                <div class="points-sidebar" id="points-sidebar">
+                    <div class="points-icon">⭐</div>
+                    <div class="points-info">
+                        <div class="points-label">Loyalty Points</div>
+                        <div class="points-value" id="sidebar-points">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <div class="header">
+                    <div class="header-title">
+                        <h2 id="dashboard-title">Passenger Dashboard</h2>
+                        <p id="dashboard-subtitle">Manage your bus tickets and travel</p>
+                    </div>
+                    <div class="user-info">
+                        <div class="notification-bell" onclick="toggleNotifications()">
+                            🔔
+                            <span class="notification-badge" id="notification-badge">0</span>
+                        </div>
+                        <div class="avatar" id="user-avatar">JD</div>
+                        <div>
+                            <h4 id="user-name">John Doe</h4>
+                            <p id="user-role">Passenger</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="stats-grid" id="stats-container"></div>
+
+                <!-- Dashboard Views -->
+                <div id="passenger-dashboard" class="dashboard-view active">
+                    <div class="quick-actions">
+                        <button class="action-btn primary" onclick="openBookingForm()">
+                            <span>📅</span> Book New Ticket
+                        </button>
+                        <button class="action-btn success" onclick="openLiveMap()">
+                            <span>🗺️</span> Live Bus Map
+                        </button>
+                        <button class="action-btn warning" onclick="quickBookFavorite()">
+                            <span>⚡</span> Quick Book
+                        </button>
+                        <button class="action-btn info" onclick="redeemPoints()">
+                            <span>⭐</span> Redeem Points
+                        </button>
+                    </div>
+
+                    <!-- Search Bar -->
+                    <div class="search-container">
+                        <input type="text" id="searchInput" placeholder="🔍 Search by ticket ID or passenger name..." onkeyup="searchAndFilter()">
+                        <input type="date" id="filterDate" onchange="searchAndFilter()">
+                        <select id="filterRoute" onchange="searchAndFilter()">
+                            <option value="">All Routes</option>
+                            <option value="City Center">City Center</option>
+                            <option value="Mall Road">Mall Road</option>
+                            <option value="Airport">Airport</option>
+                            <option value="Railway Station">Railway Station</option>
+                            <option value="University">University</option>
+                        </select>
+                    </div>
+
+                    <!-- Offer Banner -->
+                    <div id="offer-banner" class="offer-banner" style="display: none;"></div>
+
+                    <!-- Tickets Table -->
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>🎫 My Tickets</h3>
+                            <button class="btn-small" onclick="viewHistory()">View All</button>
+                        </div>
+                        <div style="overflow-x: auto;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Ticket ID</th>
+                                        <th>Route</th>
+                                        <th>Seat</th>
+                                        <th>Date</th>
+                                        <th>Fare</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-tickets"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="conductor-dashboard" class="dashboard-view">
+                    <div class="stats-grid" id="conductor-stats"></div>
+                    
+                    <div class="table-container">
+                        <h3>🪑 Seat Layout (Green=Available, Red=Booked)</h3>
+                        <div class="seat-layout" id="seat-layout"></div>
+                    </div>
+
+                    <div class="table-container">
+                        <h3>👥 Passenger List</h3>
+                        <div style="overflow-x: auto;">
+                            <table>
+                                <thead>
+                                    <tr><th>Passenger</th><th>Seat</th><th>Route</th><th>Ticket ID</th><th>Status</th></tr>
+                                </thead>
+                                <tbody id="passenger-list"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="verify-card">
+                        <h3>🔍 Verify Ticket</h3>
+                        <div class="verify-input-group">
+                            <input type="text" id="verify-ticket-id" placeholder="Enter Ticket ID">
+                            <button class="btn btn-primary" onclick="verifyTicketByQR()">Verify</button>
+                        </div>
+                        <div id="verification-result"></div>
+                    </div>
+                </div>
+
+                <div id="admin-dashboard" class="dashboard-view">
+                    <div class="stats-grid" id="admin-stats"></div>
+                    
+                    <div class="table-container">
+                        <h3>📋 All Bookings</h3>
+                        <div style="overflow-x: auto;">
+                            <table>
+                                <thead>
+                                    <tr><th>Ticket ID</th><th>Passenger</th><th>Seat</th><th>Route</th><th>Date</th><th>Fare</th><th>QR</th></tr>
+                                </thead>
+                                <tbody id="all-bookings"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="booking-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📅 Book Your Ticket</h3>
+                <button class="close-btn" onclick="closeModal('booking-modal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Select Seat (Green Available)</label>
+                <div class="seat-layout" id="booking-seats"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Source</label>
+                    <select id="source">
+                        <option value="City Center">City Center</option>
+                        <option value="Mall Road">Mall Road</option>
+                        <option value="Airport">Airport</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Destination</label>
+                    <select id="destination">
+                        <option value="Railway Station">Railway Station</option>
+                        <option value="University">University</option>
+                        <option value="City Center">City Center</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Journey Date</label>
+                <input type="date" id="journey-date">
+            </div>
+            <div class="form-group">
+                <label>Promo Code</label>
+                <div class="input-group">
+                    <input type="text" id="promo-code" placeholder="Enter promo code">
+                    <button class="btn-small" onclick="applyPromoCode()">Apply</button>
+                </div>
+            </div>
+            <div class="fare-display">
+                Total Fare: ₹<span id="fare-amount">50</span>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="proceedToPayment()">Proceed to Payment</button>
+        </div>
+    </div>
+
+    <div id="payment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>💳 Payment</h3>
+                <button class="close-btn" onclick="closeModal('payment-modal')">&times;</button>
+            </div>
+            <div class="amount-display">₹<span id="pay-amount">50</span></div>
+            
+            <div class="payment-methods">
+                <div class="payment-method active" onclick="selectPaymentMethod('card')">💳 Card</div>
+                <div class="payment-method" onclick="selectPaymentMethod('upi')">📱 UPI</div>
+                <div class="payment-method" onclick="selectPaymentMethod('netbanking')">🏦 Net Banking</div>
+            </div>
+
+            <div id="card-payment-form">
+                <input type="text" id="card-number" placeholder="Card Number" class="form-input">
+                <input type="text" id="card-name" placeholder="Cardholder Name" class="form-input">
+                <div class="form-row">
+                    <input type="text" id="expiry-date" placeholder="MM/YY" class="form-input">
+                    <input type="password" id="cvv" placeholder="CVV" class="form-input">
+                </div>
+            </div>
+
+            <div id="upi-payment-form" style="display: none;">
+                <input type="text" id="upi-id" placeholder="UPI ID (username@upi)" class="form-input">
+            </div>
+
+            <div id="netbanking-payment-form" style="display: none;">
+                <select id="bank-name" class="form-input">
+                    <option>SBI</option><option>HDFC Bank</option><option>ICICI Bank</option>
+                </select>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="processRealPayment()">Pay Now</button>
+            <div id="payment-loader" class="payment-loader" style="display: none;">
+                <div class="spinner"></div>
+                <p>Processing...</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="success-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>✅ Booking Confirmed!</h3>
+                <button class="close-btn" onclick="closeModal('success-modal')">&times;</button>
+            </div>
+            <div class="success-content">
+                <div class="success-icon">🎉</div>
+                <h2>Payment Successful!</h2>
+                <div class="ticket-card" id="ticket-display">
+                    <div id="ticket-info"></div>
+                    <div class="qr-container">
+                        <canvas id="ticket-qr-canvas"></canvas>
+                        <p>Show QR to conductor</p>
+                    </div>
+                </div>
+                <div class="success-buttons">
+                    <button class="btn btn-primary" onclick="downloadTicket()">📥 Download</button>
+                    <button class="btn btn-success" onclick="shareOnWhatsApp(currentBookingTicket)">📱 Share</button>
+                    <button class="btn" onclick="closeModal('success-modal'); updateAllDashboards();">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="map-modal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>🗺️ Live Bus Tracking</h3>
+                <button class="close-btn" onclick="closeModal('map-modal')">&times;</button>
+            </div>
+            <div id="map"></div>
+            <div class="map-info">
+                <p>📍 Current: <span id="bus-location">City Center</span></p>
+                <p>⏱️ Next Stop: <span id="next-stop">Mall Road</span> (ETA: <span id="eta">5</span> min)</p>
+                <p>🚦 Traffic: <span id="traffic-status">Light</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot -->
+    <div class="chatbot-container" id="chatbot-container" style="display: none;">
+        <div class="chatbot-window">
+            <div class="chatbot-header">
+                <h3>🤖 Scan2Ride Assistant</h3>
+                <button class="close-btn" onclick="closeChatbot()">×</button>
+            </div>
+            <div class="chatbot-messages" id="chatbot-messages">
+                <div class="message bot">Hello! How can I help you today? 😊</div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chatbot-input" placeholder="Type your message...">
+                <button onclick="sendChatMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="chatbot-toggle" onclick="toggleChatbot()">💬</div>
+
+    <script src="script.js"></script>
+</body>
+</html>
